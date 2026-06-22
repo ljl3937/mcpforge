@@ -1,0 +1,71 @@
+# MCPForge 配置文件
+# 轻量级 MCP 协议网关
+
+# 网关配置
+gateway:
+  host: 0.0.0.0
+  port: 8080
+
+# MCP Server 配置
+servers:
+  # stdio 类型 Server 示例
+  filesystem:
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/tmp/mcpforge-data"]
+    transport: stdio
+    enabled: true
+
+  # HTTP 类型 Server 示例
+  # github:
+  #   url: https://mcp.github.com
+  #   transport: http
+  #   headers:
+  #     Authorization: "Bearer ${GITHUB_TOKEN}"
+  #   enabled: true
+
+# 日志配置
+logging:
+  level: info  # debug, info, warning, error
+  output: stdout  # stdout 或文件路径
+  format: json  # json 或 text
+
+# 认证配置
+auth:
+  api_keys:
+    # 管理员 Key：访问所有 Server 和工具
+    - key: "mk_live_admin_key_here"
+      name: "admin"
+      allowed_servers: ["*"]
+      # 不配置 tools 表示允许所有工具
+    
+    # 只读 Key：只能访问 filesystem Server 的读取工具
+    - key: "mk_live_readonly_key_here"
+      name: "readonly"
+      allowed_servers: ["filesystem"]
+      tools:
+        allowed: ["read_file", "list_dir", "search"]
+        denied: []
+    
+    # 受限 Key：不能访问危险工具
+    - key: "mk_live_restricted_key_here"
+      name: "restricted"
+      allowed_servers: ["filesystem"]
+      tools:
+        allowed: []  # 空表示允许所有，除非在 denied 中
+        denied: ["delete_file", "write_file"]
+
+# 限流配置
+rate_limit:
+  default:
+    requests_per_minute: 60
+    requests_per_day: 10000
+  
+  # 按 API Key 的个性化限流
+  per_key:
+    "mk_live_admin_key_here":
+      requests_per_minute: 200
+      requests_per_day: 50000
+    
+    "mk_live_readonly_key_here":
+      requests_per_minute: 30
+      requests_per_day: 5000
